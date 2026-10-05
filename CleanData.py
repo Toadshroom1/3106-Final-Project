@@ -45,6 +45,7 @@ def createWeightedAveragePitches(data):
         )
         average_pitch = weighted_values.sum().div(weights.sum())
         average_pitch['pitch_type'] = pitch_type
+        average_pitch['p_throws'] = pitch_data['p_throws'].dropna().iloc[0]
         average_pitches.append(average_pitch)
 
     return pd.DataFrame(average_pitches).reset_index(drop=True)
