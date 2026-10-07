@@ -1,57 +1,125 @@
 from Constants import *
+from StandardDeviation import readStatcastDataFromCSV
 
-# Gets the similarity score between two pitches
-def getSimilarityScore(pitch1, pitch2):
-    return similarityScore(pitch1, pitch2)
+"""
+This module provides functions to calculate similarity scores between two pitches based on various pitch characteristics and their standard deviations.
+It includes functions to calculate the acceptable range for each pitch characteristic, normalize differences between pitch characteristics, and compute an overall similarity score between two pitches.
+Functions:
+- getAcceptableRange: Calculate the acceptable range for a given pitch and column based on standard deviations
+- handedness: Calculate the similarity score based on the handedness of two pitches
+- pitchType: Calculate the similarity score based on the pitch types of two pitches
+- normalizedDifference: Normalize the difference between two values based on an acceptable range
+- normalized{Variable}: Calculate the normalized difference in {variable} between two pitches
+- similarityScore: Calculate the overall similarity score between two pitches based on their characteristics
+"""
 
-# Make sure that the correct handedness is being used for the pitcher when comparing pitches
+# Loads the standard deviation data
+STANDARD_DEVIATIONS = {
+    "L": readStatcastDataFromCSV(
+        CSV_FOLDER / "standard_deviations_left.csv"
+    ).set_index("pitch_type"),
+    "R": readStatcastDataFromCSV(
+        CSV_FOLDER / "standard_deviations_right.csv"
+    ).set_index("pitch_type"),
+}
+
+"""
+This function calculates the acceptable range for a given pitch and column based on the standard deviations for the pitcher's handedness and the pitch type.
+Inputs:
+- pitch: A pitch object
+- column: The name of the column for which to calculate the acceptable range
+Outputs:
+- The acceptable range for the specified pitch and column
+"""
+def getAcceptableRange(pitch, column):
+    std = STANDARD_DEVIATIONS[pitch.p_throws].loc[pitch.pitch_type, column]
+    return std * ACCEPTABLE_RANGE_MULTIPLIER
+
+"""
+This function gives 1 if the two pitches have the same handedness, and 0 otherwise.
+Inputs:
+- pitch1: The first pitch object
+- pitch2: The second pitch object
+Outputs:
+- The similarity score between the two pitches
+"""
 def handedness(pitch1, pitch2):
     if pitch1.p_throws == pitch2.p_throws:
         return 1.0
     else:
         return 0.0
 
-# Make sure that the pitch types are the same or similar when comparing pitches (Types in this case are fastball, breaking, and off-speed)
-# Slight penalty for pitches that are similar but not the same type, and a larger penalty for pitches that are completely different types
+"""
+Make sure that the pitch types are the same or similar when comparing pitches (Types in this case are fastball, breaking, and off-speed)
+Slight penalty for pitches that are similar but not the same type, and a larger penalty for pitches that are completely different types
+Inputs:
+- pitch1: The first pitch object
+- pitch2: The second pitch object
+Outputs:
+- The similarity score between the two pitches
+"""
 def pitchType(pitch1, pitch2):
     if pitch1.pitch_type == pitch2.pitch_type:
         return 1.0
     elif (pitch1.pitch_type in fastball_types and pitch2.pitch_type in fastball_types) or (pitch1.pitch_type in breaking_types and pitch2.pitch_type in breaking_types) or (pitch1.pitch_type in off_speed_types and pitch2.pitch_type in off_speed_types):
-        return 0.95
+        return SAME_PITCH_TYPE_WEIGHT
     else:
         return 0.0
 
-# Normalize the difference between two values based on an acceptable range, returning a value between 0 and 1 where 0 means the values are identical and 1 means they are at the maximum acceptable difference.
+"""
+This function normalizes the difference between two values based on an acceptable range, returning a value between 0 and 1 where 0 means the values are identical and 1 means they are at the maximum acceptable difference.
+Inputs:
+- value1: The first value
+- value2: The second value
+- acceptable_range: The acceptable range for the difference
+Outputs:
+- The normalized difference between the two values
+"""
 def normalizedDifference(value1, value2, acceptable_range):
     diff = abs(value1 - value2)
     return min(diff / acceptable_range, 1.0)
 
-# The following functions calculate the normalized differences for various pitch attributes, which are then used to compute the overall similarity score between two pitches. Each function takes two pitch objects and compares their respective attributes, returning a normalized score based on predefined acceptable ranges.
+"""
+This functions below calculates the normalized difference in a factor between two pitches.
+Inputs:
+- pitch1: The first pitch object
+- pitch2: The second pitch object
+Outputs:
+- The normalized difference between the two pitches
+"""
 def normalizedReleaseSpeed(pitch1, pitch2):
-    return normalizedDifference(pitch1.release_speed, pitch2.release_speed, RELEASE_SPEED_ACCEPTABLE_RANGE)
+    return normalizedDifference(pitch1.release_speed, pitch2.release_speed, getAcceptableRange(pitch1, "release_speed"))
 
 def normalizedReleasePosX(pitch1, pitch2):
-    return normalizedDifference(pitch1.release_pos_x, pitch2.release_pos_x, RELEASE_POS_X_ACCEPTABLE_RANGE)
+    return normalizedDifference(pitch1.release_pos_x, pitch2.release_pos_x, getAcceptableRange(pitch1, "release_pos_x"))
 
 def normalizedReleasePosZ(pitch1, pitch2):
-    return normalizedDifference(pitch1.release_pos_z, pitch2.release_pos_z, RELEASE_POS_Z_ACCEPTABLE_RANGE)
+    return normalizedDifference(pitch1.release_pos_z, pitch2.release_pos_z, getAcceptableRange(pitch1, "release_pos_z"))
 
 def normalizedMovementX(pitch1, pitch2):
-    return normalizedDifference(pitch1.pfx_x, pitch2.pfx_x, MOVEMENT_X_ACCEPTABLE_RANGE)
+    return normalizedDifference(pitch1.pfx_x, pitch2.pfx_x, getAcceptableRange(pitch1, "pfx_x"))
 
 def normalizedMovementZ(pitch1, pitch2):
-    return normalizedDifference(pitch1.pfx_z, pitch2.pfx_z, MOVEMENT_Z_ACCEPTABLE_RANGE)
+    return normalizedDifference(pitch1.pfx_z, pitch2.pfx_z, getAcceptableRange(pitch1, "pfx_z"))
 
 def normalizedEffectiveSpeed(pitch1, pitch2):
-    return normalizedDifference(pitch1.effective_speed, pitch2.effective_speed, EFFECTIVE_SPEED_ACCEPTABLE_RANGE)
+    return normalizedDifference(pitch1.effective_speed, pitch2.effective_speed, getAcceptableRange(pitch1, "effective_speed"))
 
 def normalizedSpinRate(pitch1, pitch2):
-    return normalizedDifference(pitch1.release_spin_rate, pitch2.release_spin_rate, SPIN_RATE_ACCEPTABLE_RANGE)
+    return normalizedDifference(pitch1.release_spin_rate, pitch2.release_spin_rate, getAcceptableRange(pitch1, "release_spin_rate"))
 
 def normalizedReleaseExtension(pitch1, pitch2):
-    return normalizedDifference(pitch1.release_extension, pitch2.release_extension, RELEASE_EXTENSION_ACCEPTABLE_RANGE)
+    return normalizedDifference(pitch1.release_extension, pitch2.release_extension, getAcceptableRange(pitch1, "release_extension"))
 
-# Convert the average normalized difference into a similarity, then apply handedness and pitch type factors. For valid numeric inputs, 1 means identical pitches and 0 means no similarity.
+"""
+This function calculates the overall similarity score between two pitches based on their handedness, pitch type, and various pitch characteristics.
+The score is a weighted average of the normalized differences in each characteristic, with penalties for differences in handedness and pitch type.
+Inputs:
+- pitch1: The first pitch object
+- pitch2: The second pitch object
+Outputs:
+- The similarity score between the two pitches
+"""
 def similarityScore(pitch1, pitch2):
     handedness_score = handedness(pitch1, pitch2)
     pitch_type_score = pitchType(pitch1, pitch2)

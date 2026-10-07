@@ -2,6 +2,14 @@ import Player
 import CleanData
 import Pitch
 
+"""
+This module defines the Pitcher class, which represents a baseball pitcher and inherits from the Player class. The Pitcher class is responsible for retrieving and cleaning the pitcher's data, as well as creating Pitch objects based on the cleaned data.
+The class utilizes the CleanData module to clean the pitcher's data and create weighted average pitches, which are then stored as Pitch objects in the pitches attribute.
+Attributes:
+- data: The raw data for the pitcher
+- pitches: A list of Pitch objects created from the cleaned data
+"""
+
 class Pitcher(Player.Player):
     def __init__(self, firstName, lastName):
         super().__init__(firstName, lastName)

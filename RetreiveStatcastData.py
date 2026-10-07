@@ -1,8 +1,17 @@
 from pybaseball import statcast_pitcher
 from pybaseball import statcast_batter
 from pybaseball import playerid_lookup
+from pybaseball import statcast
 
-# Retrieve the player ID using the player's first and last name
+"""
+This module provides functions to retrieve Statcast data for pitchers and batters, as well as to find player IDs based on their names. It uses the pybaseball library to access the Statcast data.
+Functions:
+- findPlayerId: Find the MLB player ID based on their first and last name
+- getPitcherData: Retrieve Statcast data for a pitcher within a specified date range
+- getBatterData: Retrieve Statcast data for a batter within a specified date range
+- getStatcastData: Retrieve general Statcast data within a specified date range
+"""
+
 def findPlayerId(firstName, lastName):
 	player = playerid_lookup(lastName, firstName)
 	return player["key_mlbam"].iloc[0]
@@ -14,3 +23,6 @@ def getPitcherData(start_date, end_date, playerId):
 # Retrieve the Statcast data for a batter player within a specified date range
 def getBatterData(start_date, end_date, playerId):
     return statcast_batter(start_date, end_date, playerId)
+
+def getStatcastData(start_date, end_date):
+	return statcast(start_dt=start_date, end_dt=end_date)
