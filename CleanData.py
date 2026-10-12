@@ -106,3 +106,15 @@ def createWeightedAveragePitches(data):
         average_pitches.append(average_pitch)
 
     return pd.DataFrame(average_pitches).reset_index(drop=True)
+
+"""
+This function splits the data into 14 zones based on the 'zone' column. It creates a list of DataFrames, where each DataFrame corresponds to a specific zone (from 1 to 14).
+Inputs:
+- data: DataFrame containing the Statcast data
+Outputs:
+- List of DataFrames, each corresponding to a specific zone
+"""
+def splitDataByZone(data):
+    # Split the data into 14 zones based on the 'zone' column
+    zone_data = [data[data['zone'] == zone] for zone in range(1, 15)]
+    return zone_data
