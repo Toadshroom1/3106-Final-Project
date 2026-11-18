@@ -3,7 +3,6 @@ import CleanData
 import StrikeZone
 
 class Hitter(Player.Player):
-    def __init__(self, firstName, lastName):
-        super().__init__(firstName, lastName)
+    def __init__(self, firstName=None, lastName=None, playerId=None):
+        super().__init__(firstName, lastName, playerId)
         self.data = CleanData.cleanHitterData(self)
-        self.zones = StrikeZone.StrikeZone()

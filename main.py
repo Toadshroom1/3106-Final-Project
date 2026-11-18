@@ -6,8 +6,9 @@ import CleanData
 import RetreiveStatcastData
 import StandardDeviation
 from Constants import CSV_FOLDER
+import TestWeights
 
-cease = Pitcher.Pitcher("Dylan", "Cease")
+'''cease = Pitcher.Pitcher("Dylan", "Cease")
 bateman = Hitter.Hitter("Brett", "Bateman")
 cease_data = cease.data
 bateman_data = CleanData.cleanHitterData(bateman)
@@ -27,3 +28,4 @@ column_names = [
     "release_extension",
 ]
 StandardDeviation.writeStandardDeviationToCSV(data, column_names, "standard_deviations")
+'''

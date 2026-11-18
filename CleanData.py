@@ -19,7 +19,7 @@ Outputs:
 - cleaned DataFrame
 """
 def cleanHitterData(player):
-        data = RetreiveStatcastData.getBatterData("2026-04-01", "2026-09-11", player.id)
+        data = RetreiveStatcastData.getBatterData("2026-04-01", "2026-09-30", player.id)
         columns_to_keep = ['game_date', 'pitch_type', 'release_speed', 'release_pos_x', 'release_pos_z', 'events', 'description', 'zone', 'p_throws', 'pfx_x', 'pfx_z', 'effective_speed', 'release_spin_rate', 'release_extension', 'estimated_slg_using_speedangle']
         data = removeColumns(data, columns_to_keep)
         data = removeRowsWithoutEvents(data)
@@ -34,7 +34,7 @@ Outputs:
 - cleaned DataFrame
 """
 def cleanPitcherData(player):
-        data = RetreiveStatcastData.getPitcherData("2026-04-01", "2026-09-11", player.id)
+        data = RetreiveStatcastData.getPitcherData("2026-04-01", "2026-09-30", player.id)
         columns_to_keep = ['game_date', 'pitch_type', 'release_speed', 'release_pos_x', 'release_pos_z', 'p_throws', 'pfx_x', 'pfx_z', 'effective_speed', 'release_spin_rate', 'release_extension']
         data = removeColumns(data, columns_to_keep)
         return data
