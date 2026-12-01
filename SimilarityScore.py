@@ -134,3 +134,20 @@ def similarityScore(pitch1, pitch2):
     average_difference = (release_speed_score * RELEASE_SPEED_WEIGHT + release_pos_x_score * RELEASE_POS_X_WEIGHT + release_pos_z_score * RELEASE_POS_Z_WEIGHT + movement_x_score * MOVEMENT_X_WEIGHT + movement_z_score * MOVEMENT_Z_WEIGHT + effective_speed_score * EFFECTIVE_SPEED_WEIGHT + spin_rate_score * SPIN_RATE_WEIGHT + release_extension_score * RELEASE_EXTENSION_WEIGHT) / (RELEASE_SPEED_WEIGHT + RELEASE_POS_X_WEIGHT + RELEASE_POS_Z_WEIGHT + MOVEMENT_X_WEIGHT + MOVEMENT_Z_WEIGHT + EFFECTIVE_SPEED_WEIGHT + SPIN_RATE_WEIGHT + RELEASE_EXTENSION_WEIGHT)
     total_score = (handedness_score * pitch_type_score * (1.0 - average_difference))
     return total_score
+
+
+def testSimilarityScoreWeights(pitch1, pitch2, weights, standard_deviations):
+    features = ("release_speed", "release_pos_x", "release_pos_z", "pfx_x", "pfx_z", "effective_speed", "release_spin_rate", "release_extension")
+    total_weight = 0.0
+    for feature in features:
+        weight = weights[feature]
+        total_weight += weight
+    # Use the representative pitch's handedness and pitch type for normalization.
+    deviations = standard_deviations[pitch1.p_throws].loc[pitch1.pitch_type]
+    weighted_difference = 0.0
+    for feature in features:
+        acceptable_range = deviations[feature] * ACCEPTABLE_RANGE_MULTIPLIER
+        difference = normalizedDifference(getattr(pitch1, feature), getattr(pitch2, feature), acceptable_range)
+        weighted_difference += difference * weights[feature]
+    average_difference = weighted_difference / total_weight
+    return handedness(pitch1, pitch2) * pitchType(pitch1, pitch2) * (1.0 - average_difference)

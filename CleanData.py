@@ -20,7 +20,7 @@ Outputs:
 """
 def cleanHitterData(player):
         data = RetreiveStatcastData.getBatterData("2026-04-01", "2026-09-30", player.id)
-        columns_to_keep = ['game_date', 'pitch_type', 'release_speed', 'release_pos_x', 'release_pos_z', 'events', 'description', 'zone', 'p_throws', 'pfx_x', 'pfx_z', 'effective_speed', 'release_spin_rate', 'release_extension', 'estimated_slg_using_speedangle']
+        columns_to_keep = ['game_date', 'pitch_type', 'release_speed', 'release_pos_x', 'release_pos_z', 'events', 'description', 'zone', 'p_throws', 'pfx_x', 'pfx_z', 'effective_speed', 'release_spin_rate', 'release_extension', 'estimated_slg_using_speedangle', 'pitcher', 'game_pk', 'at_bat_number', 'pitch_number']
         data = removeColumns(data, columns_to_keep)
         data = removeRowsWithoutEvents(data)
         data = setMissingExpectedSlugToZero(data)
@@ -60,7 +60,7 @@ Outputs:
 """
 def removeRowsWithoutEvents(data):
     event_values = data['events'].astype(str).str.strip().str.lower()
-    has_event = data['events'].notna() & event_values.ne('') & event_values.ne('walk') & event_values.ne('hit_by_pitch') & event_values.ne('sac_fly') & event_values.ne('sac_bunt') & event_values.ne('catcher_interf')
+    has_event = data['events'].notna() & event_values.ne('') & event_values.ne('walk') & event_values.ne('hit_by_pitch') & event_values.ne('sac_fly') & event_values.ne('sac_bunt') & event_values.ne('catcher_interf') & event_values.ne('intent_walk')
     return data[has_event]
 
 """
@@ -86,25 +86,17 @@ def createWeightedAveragePitches(data):
     data = data.copy()
     data['game_date'] = pd.to_datetime(data['game_date'])
     data = data.sort_values('game_date', ascending=False)
-    data['recency_weight'] = pd.Series(
-        np.linspace(1.0, 0.85, len(data)),
-        index=data.index
-    )
+    data['recency_weight'] = pd.Series(np.linspace(1.0, 0.85, len(data)), index=data.index)
     # Calculate the weighted average for each pitch type
     numeric_columns = data.select_dtypes(include='number').columns.drop('recency_weight')
     average_pitches = []
     for pitch_type, pitch_data in data.groupby('pitch_type'):
-        weighted_values = pitch_data[numeric_columns].multiply(
-            pitch_data['recency_weight'], axis=0
-        )
-        weights = pitch_data[numeric_columns].notna().multiply(
-            pitch_data['recency_weight'], axis=0
-        )
+        weighted_values = pitch_data[numeric_columns].multiply( pitch_data['recency_weight'], axis=0)
+        weights = pitch_data[numeric_columns].notna().multiply(pitch_data['recency_weight'], axis=0)
         average_pitch = weighted_values.sum().div(weights.sum())
         average_pitch['pitch_type'] = pitch_type
         average_pitch['p_throws'] = pitch_data['p_throws'].dropna().iloc[0]
         average_pitches.append(average_pitch)
-
     return pd.DataFrame(average_pitches).reset_index(drop=True)
 
 """
