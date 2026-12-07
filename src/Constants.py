@@ -1,7 +1,8 @@
 from datetime import date
 from pathlib import Path
 
-CSV_FOLDER = Path(__file__).resolve().parent / "csv files"
+# Keep the datasets at the repository root.
+CSV_FOLDER = Path(__file__).resolve().parents[1] / "csv files"
 CSV_FOLDER.mkdir(exist_ok=True)
 
 # The split windows include the start date and exclude the end date.

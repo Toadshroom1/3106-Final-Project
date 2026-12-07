@@ -1,6 +1,6 @@
-import Player
-import CleanData
-import Pitch
+from src.players import Player
+from src.data import CleanData
+from src.players import Pitch
 
 """
 This module defines the Pitcher class, which represents a baseball pitcher and inherits from the Player class. The Pitcher class is responsible for retrieving and cleaning the pitcher's data, as well as creating Pitch objects based on the cleaned data.
@@ -16,6 +16,11 @@ class Pitcher(Player.Player):
         self.data = CleanData.cleanPitcherData(self)
         self.pitches = self.createPitches()
 
+    """
+    This method creates a list of Pitch objects based on the cleaned data for the pitcher. It calculates the weighted average pitches using the CleanData module and iterates through the resulting DataFrame to create Pitch objects for each row.
+    Returns:
+        A list of Pitch objects.
+    """
     def createPitches(self):
         average_pitches = CleanData.createWeightedAveragePitches(self.data)
         return [

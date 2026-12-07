@@ -1,5 +1,5 @@
-from RetreiveStatcastData import getStatcastData
-from Constants import CSV_FOLDER
+from src.data.RetreiveStatcastData import getStatcastData
+from src.Constants import CSV_FOLDER
 import pandas as pd
 import numpy as np
 

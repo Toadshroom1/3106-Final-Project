@@ -1,5 +1,5 @@
-from Constants import *
-from StandardDeviation import readStatcastDataFromCSV
+from src.Constants import *
+from src.data.StandardDeviation import readStatcastDataFromCSV
 
 """
 This module provides functions to calculate similarity scores between two pitches based on various pitch characteristics and their standard deviations.
@@ -50,8 +50,7 @@ def handedness(pitch1, pitch2):
         return 0.0
 
 """
-Make sure that the pitch types are the same or similar when comparing pitches (Types in this case are fastball, breaking, and off-speed)
-Slight penalty for pitches that are similar but not the same type, and a larger penalty for pitches that are completely different types
+Return 1.0 for identical pitch types, SAME_PITCH_TYPE_WEIGHT for types in the same family, and 0.0 otherwise.
 Inputs:
 - pitch1: The first pitch object
 - pitch2: The second pitch object
@@ -67,7 +66,7 @@ def pitchType(pitch1, pitch2):
         return 0.0
 
 """
-This function normalizes the difference between two values based on an acceptable range, returning a value between 0 and 1 where 0 means the values are identical and 1 means they are at the maximum acceptable difference.
+Divide the absolute difference by the acceptable range and cap the result at 1.0.
 Inputs:
 - value1: The first value
 - value2: The second value
@@ -80,7 +79,7 @@ def normalizedDifference(value1, value2, acceptable_range):
     return min(diff / acceptable_range, 1.0)
 
 """
-This functions below calculates the normalized difference in a factor between two pitches.
+These helpers calculate the normalized difference for one feature at a time.
 Inputs:
 - pitch1: The first pitch object
 - pitch2: The second pitch object
@@ -135,8 +134,12 @@ def similarityScore(pitch1, pitch2):
     total_score = (handedness_score * pitch_type_score * (1.0 - average_difference))
     return total_score
 
-
-def testSimilarityScoreWeights(pitch1, pitch2, weights, standard_deviations):
+"""
+This function tests the similarity score weights by calculating the similarity score between two pitches using the provided weights and standard deviations. It normalizes the differences in each pitch characteristic based on the acceptable range and computes a weighted average of these differences to produce an overall similarity score.
+Inputs: pitch1, pitch2, weights, standard_deviations, range_multiplier
+Outputs: The similarity score between the two pitches
+"""
+def testSimilarityScoreWeights(pitch1, pitch2, weights, standard_deviations, range_multiplier=ACCEPTABLE_RANGE_MULTIPLIER):
     features = ("release_speed", "release_pos_x", "release_pos_z", "pfx_x", "pfx_z", "effective_speed", "release_spin_rate", "release_extension")
     total_weight = 0.0
     for feature in features:
@@ -146,7 +149,7 @@ def testSimilarityScoreWeights(pitch1, pitch2, weights, standard_deviations):
     deviations = standard_deviations[pitch1.p_throws].loc[pitch1.pitch_type]
     weighted_difference = 0.0
     for feature in features:
-        acceptable_range = deviations[feature] * ACCEPTABLE_RANGE_MULTIPLIER
+        acceptable_range = deviations[feature] * range_multiplier
         difference = normalizedDifference(getattr(pitch1, feature), getattr(pitch2, feature), acceptable_range)
         weighted_difference += difference * weights[feature]
     average_difference = weighted_difference / total_weight

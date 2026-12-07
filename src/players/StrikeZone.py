@@ -1,5 +1,5 @@
-import CleanData
-import SimilarityScore
+from src.data import CleanData
+from src.prediction import SimilarityScore
 """
 This module defines the StrikeZone class, which represents a baseball strike zone and is responsible for calculating the expected slugging percentage (xSLG) for each pitch type in different zones of the strike zone. The class utilizes the CleanData module to split the hitter's data by zone and calculate the xSLG for each pitch type in each zone.
 Attributes:
@@ -35,7 +35,8 @@ class StrikeZone:
                     zone_xslgs[pitch.pitch_type] = matching_pitches
             self.zones.append(zone_xslgs)
     """
-    This function retrieves the xSLG for a specific zone, optionally filtered by pitch type. It divides the sum of saved xSLG values by the sum of their similarity scores.
+    Return the similarity-weighted mean xSLG for the selected zone and optional pitch type.
+    Divide the sum of xSLG times similarity by the sum of similarities.
     Inputs:
     - zone_number: An integer representing the zone number (1-14)
     - pitch_type: An optional pitch type; None includes all pitch types

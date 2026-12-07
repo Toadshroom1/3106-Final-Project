@@ -1,4 +1,4 @@
-import RetreiveStatcastData
+from src.data import RetreiveStatcastData
 import numpy as np
 import pandas as pd
 """
@@ -9,7 +9,7 @@ Functions:
 - removeColumns: Remove unnecessary columns from the data
 - createWeightedAveragePitches: Create a recency-weighted average row for each pitch type
 - removeRowsWithoutEvents: Remove rows where the 'events' column is empty or contains specific values that are not relevant for analysis
-- setMissingExpectedSlugToZero: Set missing values in the 'estimated_slg_using_speedangle' column to zero as the blanks are strikeouts and we want to treat them as zero for analysis purposes"""
+- setMissingExpectedSlugToZero: Set missing values in the 'estimated_slg_using_speedangle' column to zero after event filtering"""
 
 """
 This function cleans the data for a hitter player by retrieving the Statcast data for the specified date range and player ID, removing unnecessary columns, filtering rows based on specific criteria, and setting missing values in the 'estimated_slg_using_speedangle' column to zero.
@@ -64,7 +64,7 @@ def removeRowsWithoutEvents(data):
     return data[has_event]
 
 """
-This function sets missing values in the 'estimated_slg_using_speedangle' column to zero, as the blanks represent strikeouts and we want to treat them as zero for analysis purposes.
+Fill missing Statcast xSLG values with zero after event filtering.
 Inputs:
 - data: DataFrame containing the Statcast data
 Outputs:
@@ -82,7 +82,7 @@ Outputs:
 - DataFrame with weighted averages for each pitch type
 """
 def createWeightedAveragePitches(data):
-    # Creates the weights of the numeric columns for each pitch type, with more recent games having a higher weight
+    # Assign weights by date order before grouping pitches by type.
     data = data.copy()
     data['game_date'] = pd.to_datetime(data['game_date'])
     data = data.sort_values('game_date', ascending=False)

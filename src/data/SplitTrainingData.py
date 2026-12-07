@@ -2,9 +2,9 @@ import csv
 from calendar import monthrange
 from datetime import date, timedelta
 import pandas as pd
-from CleanData import removeRowsWithoutEvents, setMissingExpectedSlugToZero
-from Constants import CSV_FOLDER, PREVIOUS_SEASON_END, PREVIOUS_SEASON_START, WINDOWS
-from RetreiveStatcastData import getStatcastData
+from src.data.CleanData import removeRowsWithoutEvents, setMissingExpectedSlugToZero
+from src.Constants import CSV_FOLDER, PREVIOUS_SEASON_END, PREVIOUS_SEASON_START, WINDOWS
+from src.data.RetreiveStatcastData import getStatcastData
 
 
 """
@@ -48,7 +48,8 @@ def SplitTrainingData():
     build_opponent_pitcher_history(output_dir)
 
 """
-This function builds a history of pitches thrown by opposing pitchers for hitters in the validation and test splits. It retrieves the relevant pitch data from Statcast, filters it based on the opposing pitcher IDs found in the hitter splits, and saves the resulting history to a CSV file. The function also counts and reports the number of matches between the historical pitch data and the hitter splits.
+Build opponent pitcher history and extend hitter history with 2025 regular-season data.
+Write both history CSVs and print matchup coverage for validation and test.
 Inputs:
 - splits_dir: Path to the directory containing the hitter splits and where the opponent pitcher history will be saved
 Outputs:
@@ -102,7 +103,7 @@ def build_opponent_pitcher_history(splits_dir):
     temporary_hitters = hitter_path.with_suffix(".csv.tmp")
     extended_hitters.to_csv(temporary_hitters, index=False)
     temporary_hitters.replace(hitter_path)
-    # Count matches only when the historical pitch has all scoring inputs.
+    # Count a profile as available when a historical row has no missing required fields.
     required_columns = []
     for column in columns:
         if column != "game_date":

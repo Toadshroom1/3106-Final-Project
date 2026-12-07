@@ -1,4 +1,4 @@
-import RetreiveStatcastData
+from src.data import RetreiveStatcastData
 
 """
 This module defines the Player class, which represents a baseball player with attributes for first name, last name, and player ID.

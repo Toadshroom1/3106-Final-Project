@@ -5,4 +5,3 @@ venv/
 !*standard_deviations*.csv
 !*training*.csv
 !/csv files/splits/*.csv
-requirements.txt

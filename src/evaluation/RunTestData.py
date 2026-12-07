@@ -1,9 +1,18 @@
 import numpy as np
 import pandas as pd
-from Constants import *
-from SimilarityScore import testSimilarityScoreWeights
-from TestWeights import build_evaluation_pitcher_history
+from src.Constants import *
+from src.prediction.MatchupPrediction import predict_zone
+from src.prediction.PitcherHistory import build_evaluation_pitcher_history
 
+"""
+This module provides a function to run test data evaluation for hitter predictions. It loads the historical data, builds the pitcher profiles, and evaluates the predictions against the holdout data. It calculates the mean absolute error (MAE) for different prediction schemes and prints the results.
+Functions: main()
+"""
+
+"""
+Run test data evaluation for hitter predictions.
+This function loads the historical data, builds the pitcher profiles, and evaluates the predictions against the holdout data. It calculates the mean absolute error (MAE) for different prediction schemes and prints the results.
+"""
 def main():
     splits = CSV_FOLDER / "splits"
     history = pd.read_csv(splits / "hitters_training.csv")
@@ -49,17 +58,9 @@ def main():
         if profile is None:
             missing_profiles += 1
             continue
-        # Use the frozen cutoff and weight each retrieved xSLG by similarity.
         for name, weights in schemes.items():
-            weighted_xslg = 0.0
-            total_similarity = 0.0
-            for case in cases_by_zone.get(key, []):
-                similarity = testSimilarityScoreWeights(profile, case, weights, deviations)
-                if similarity > 0.0:
-                    weighted_xslg += similarity * getattr(case, target)
-                    total_similarity += similarity
-            if total_similarity > 0:
-                predictions.at[index, name] = weighted_xslg / total_similarity
+            prediction, _ = predict_zone(profile, cases_by_zone.get(key, []), weights, deviations, target)
+            predictions.at[index, name] = prediction
     errors = predictions.sub(holdout[target], axis=0).abs()
     paired = errors.dropna()
     print(f"September pitches: {len(holdout):,}")
